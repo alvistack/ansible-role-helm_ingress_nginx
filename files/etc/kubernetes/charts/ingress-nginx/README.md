@@ -2,7 +2,7 @@
 
 [ingress-nginx](https://github.com/kubernetes/ingress-nginx) Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer
 
-![Version: 2026.12.9](https://img.shields.io/badge/Version-2026.12.9-informational?style=flat-square) ![AppVersion: 2026.12.9](https://img.shields.io/badge/AppVersion-2026.12.9-informational?style=flat-square)
+![Version: 2026.12.16](https://img.shields.io/badge/Version-2026.12.16-informational?style=flat-square) ![AppVersion: 2026.12.16](https://img.shields.io/badge/AppVersion-2026.12.16-informational?style=flat-square)
 
 To use, add `ingressClassName: nginx` spec field or the `kubernetes.io/ingress.class: nginx` annotation to your Ingress resources.
 
@@ -72,6 +72,24 @@ See [Customizing the Chart Before Installing](https://helm.sh/docs/intro/using_h
 ```console
 helm show values oci://ghcr.io/forkline/helm-charts/ingress-nginx
 ```
+
+### Image digest pinning
+
+Published OCI charts pin the controller, chroot controller, webhook certgen and
+optional default backend images by SHA256 digest. The source chart leaves
+digests empty until release images have been published. The tag is retained for
+readability; Kubernetes uses the digest when both are supplied.
+
+When overriding an image tag or repository, set the corresponding digest to
+the new image's digest or explicitly set it to `""` for tag-only pulls.
+For chroot deployments use `controller.image.digestChroot`. For upgrades,
+avoid carrying old pins forward with `--reuse-values`.
+
+The optional default backend uses the upstream `registry.k8s.io/defaultbackend-amd64:1.5`
+image (amd64 only), because Forkline does not publish this legacy image.
+Set `defaultBackend.image.registry`, `image`, `tag` and `digest` as appropriate
+for a custom backend or other architecture. Set the registry to an empty string
+to inherit the global registry. This does not affect the controller's built-in backend.
 
 ### PodDisruptionBudget
 
@@ -276,9 +294,10 @@ metadata:
 | controller.admissionWebhooks.namespaceSelector | object | `{}` |  |
 | controller.admissionWebhooks.objectSelector | object | `{}` |  |
 | controller.admissionWebhooks.patch.enabled | bool | `true` |  |
+| controller.admissionWebhooks.patch.image.digest | string | `"sha256:ff5bed4b7efdd026a006217b33f320f3c6bd9fe5ddd448bef69a0b8a6f6b0aa7"` | SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image. |
 | controller.admissionWebhooks.patch.image.image | string | `"ingress-nginx/kube-webhook-certgen"` |  |
 | controller.admissionWebhooks.patch.image.pullPolicy | string | `"IfNotPresent"` |  |
-| controller.admissionWebhooks.patch.image.tag | string | `"2026.12.9"` |  |
+| controller.admissionWebhooks.patch.image.tag | string | `"2026.12.16"` |  |
 | controller.admissionWebhooks.patch.labels | object | `{}` | Labels to be added to patch job resources |
 | controller.admissionWebhooks.patch.networkPolicy.enabled | bool | `false` | Enable 'networkPolicy' or not |
 | controller.admissionWebhooks.patch.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
@@ -349,6 +368,8 @@ metadata:
 | controller.hostname | object | `{}` | Optionally customize the pod hostname. |
 | controller.image.allowPrivilegeEscalation | bool | `false` |  |
 | controller.image.chroot | bool | `false` |  |
+| controller.image.digest | string | `"sha256:7a60fb71c03170c8df1837f7a1dad81bb586d95e4b8f31a41978cd0aed1b1ba6"` | SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image. |
+| controller.image.digestChroot | string | `"sha256:0037100a6730401c2063b89839b06256e2ef377180b7eb5c40b540980b173c61"` | SHA256 digest for the chroot controller variant. |
 | controller.image.image | string | `"ingress-nginx/controller"` |  |
 | controller.image.pullPolicy | string | `"IfNotPresent"` |  |
 | controller.image.readOnlyRootFilesystem | bool | `false` |  |
@@ -356,7 +377,7 @@ metadata:
 | controller.image.runAsNonRoot | bool | `true` |  |
 | controller.image.runAsUser | int | `101` | This value must not be changed using the official image. uid=101(www-data) gid=82(www-data) groups=82(www-data) |
 | controller.image.seccompProfile.type | string | `"RuntimeDefault"` |  |
-| controller.image.tag | string | `"2026.12.9"` |  |
+| controller.image.tag | string | `"2026.12.16"` |  |
 | controller.ingressClass | string | `"nginx"` | For backwards compatibility with ingress.class annotation, use ingressClass. Algorithm is as follows, first ingressClassName is considered, if not present, controller looks for ingress.class annotation |
 | controller.ingressClassByName | bool | `false` | Process IngressClass per name (additionally as per spec.controller). |
 | controller.ingressClassResource | object | `{"aliases":[],"annotations":{},"controllerValue":"k8s.io/ingress-nginx","default":false,"enabled":true,"name":"nginx","parameters":{}}` | This section refers to the creation of the IngressClass resource. IngressClasses are immutable and cannot be changed after creation. We do not support namespaced IngressClasses, yet, so a ClusterRole and a ClusterRoleBinding is required. |
@@ -526,14 +547,16 @@ metadata:
 | defaultBackend.extraVolumeMounts | list | `[]` |  |
 | defaultBackend.extraVolumes | list | `[]` |  |
 | defaultBackend.image.allowPrivilegeEscalation | bool | `false` |  |
+| defaultBackend.image.digest | string | `"sha256:4dc5e07c8ca4e23bddb3153737d7b8c556e5fb2f29c4558b7cd6e6df99c512c7"` | SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image. |
 | defaultBackend.image.image | string | `"defaultbackend-amd64"` |  |
 | defaultBackend.image.pullPolicy | string | `"IfNotPresent"` |  |
 | defaultBackend.image.readOnlyRootFilesystem | bool | `true` |  |
+| defaultBackend.image.registry | string | `"registry.k8s.io"` | Optional upstream default backend registry (not built by Forkline). |
 | defaultBackend.image.runAsGroup | int | `65534` |  |
 | defaultBackend.image.runAsNonRoot | bool | `true` |  |
 | defaultBackend.image.runAsUser | int | `65534` |  |
 | defaultBackend.image.seccompProfile.type | string | `"RuntimeDefault"` |  |
-| defaultBackend.image.tag | string | `"2026.12.9"` |  |
+| defaultBackend.image.tag | string | `"1.5"` |  |
 | defaultBackend.labels | object | `{}` | Labels to be added to the default backend resources |
 | defaultBackend.livenessProbe.failureThreshold | int | `3` |  |
 | defaultBackend.livenessProbe.initialDelaySeconds | int | `30` |  |

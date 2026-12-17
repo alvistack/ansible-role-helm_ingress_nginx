@@ -1,14 +1,13 @@
 annotations:
   artifacthub.io/changes: |
-    - "Update NGINX to v1.31.11"
-    - "Update Kubernetes client to v1.37.4"
-    - "Update Alpine base image to v3.25.0"
-    - "Update Helm to v4.3.3"
-    - "Update go modules (3 updates)"
+    - "Update Kubernetes client to v1.38.0"
+    - "Update Alpine base image to v3.25.1"
+    - "Update go modules"
     - "Update pre-commit hooks"
+    - "Unify CI and local image builds and restore Kind E2E"
   artifacthub.io/prerelease: "false"
 apiVersion: v2
-appVersion: 2026.12.9
+appVersion: 2026.12.16
 description: Ingress controller for Kubernetes using NGINX as a reverse proxy and
   load balancer
 home: https://github.com/forkline/ingress-nginx
@@ -25,4 +24,4 @@ maintainers:
 name: ingress-nginx
 sources:
 - https://github.com/forkline/ingress-nginx
-version: 2026.12.9
+version: 2026.12.16

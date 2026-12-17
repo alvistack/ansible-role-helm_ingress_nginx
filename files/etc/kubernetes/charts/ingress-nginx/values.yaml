@@ -30,7 +30,11 @@ controller:
     ## for backwards compatibility consider setting the full image url via the repository value below
     ## use *either* current default registry/image or repository format or installing chart by providing the values.yaml will fail
     ## repository:
-    tag: "2026.12.9"
+    tag: "2026.12.16"
+    # -- SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image.
+    digest: "sha256:7a60fb71c03170c8df1837f7a1dad81bb586d95e4b8f31a41978cd0aed1b1ba6"
+    # -- SHA256 digest for the chroot controller variant.
+    digestChroot: "sha256:0037100a6730401c2063b89839b06256e2ef377180b7eb5c40b540980b173c61"
     pullPolicy: IfNotPresent
     runAsNonRoot: true
     # -- This value must not be changed using the official image.
@@ -851,7 +855,9 @@ controller:
         ## for backwards compatibility consider setting the full image url via the repository value below
         ## use *either* current default registry/image or repository format or installing chart by providing the values.yaml will fail
         ## repository:
-        tag: 2026.12.9
+        tag: 2026.12.16
+        # -- SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image.
+        digest: "sha256:ff5bed4b7efdd026a006217b33f320f3c6bd9fe5ddd448bef69a0b8a6f6b0aa7"
         pullPolicy: IfNotPresent
       # -- Provide a priority class name to the webhook patching job
       ##
@@ -1024,12 +1030,15 @@ defaultBackend:
   enabled: false
   name: defaultbackend
   image:
-    # registry: ghcr.io/forkline
+    # -- Optional upstream default backend registry (not built by Forkline).
+    registry: registry.k8s.io
     image: defaultbackend-amd64
     ## for backwards compatibility consider setting the full image url via the repository value below
     ## use *either* current default registry/image or repository format or installing chart by providing the values.yaml will fail
     ## repository:
-    tag: "2026.12.9"
+    tag: "1.5"
+    # -- SHA256 digest, populated automatically in published OCI charts. Clear when using a custom image.
+    digest: "sha256:4dc5e07c8ca4e23bddb3153737d7b8c556e5fb2f29c4558b7cd6e6df99c512c7"
     pullPolicy: IfNotPresent
     runAsNonRoot: true
     # nobody user -> uid 65534
