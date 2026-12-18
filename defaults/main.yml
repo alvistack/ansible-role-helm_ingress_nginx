@@ -63,6 +63,7 @@ helm_ingress_nginx_helm_release_values:
           pullPolicy: IfNotPresent
           digest: ""
     config:
+      annotations-risk-level: "Critical"
       proxy-buffering: "on"
       hsts: "true"
       ssl-redirect: "true"
